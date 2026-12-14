@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laporan Santri TPQ Nurul Huda</title>
+<meta name="theme-color" content="#0F6B4C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Laporan TPQ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{--hijau:#0F6B4C;--muda:#E3F3EB;--merah:#C0392B;--oranye:#B35C00;--teks:#1F2A27;--abu:#66736F;--latar:#F5F8F6;--kartu:#fff;--garis:#D6E2DC}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--teks);background:var(--latar)}
+  header{background:var(--hijau);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+  header h1{margin:0;font-size:18px}
+  header p{margin:2px 0 0;font-size:13px;opacity:.9}
+  main{max-width:760px;margin:0 auto;padding:16px}
+  .kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:12px;padding:14px;margin-bottom:12px}
+  label{display:block;font-size:13px;color:var(--abu);margin:10px 0 4px}
+  input{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--garis);border-radius:10px;background:#fff}
+  button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 14px;background:var(--hijau);color:#fff;cursor:pointer}
+  button.muda{background:var(--muda);color:var(--hijau)}
+  button.penuh{width:100%;margin-top:14px}
+  button:disabled{opacity:.6}
+  .baris{display:flex;gap:8px;align-items:center}
+  .baris>*{flex:1}
+  .baris .nav{flex:0 0 auto;min-width:46px}
+  .pusat{text-align:center;font-weight:700}
+  .galat{color:var(--merah);font-size:14px;margin-top:10px}
+  .abu{color:var(--abu);font-size:13px}
+  h2{font-size:16px;color:var(--hijau);margin:0 0 8px}
+  .profil h2{font-size:20px;color:var(--teks);margin-bottom:2px}
+  .persen{font-size:34px;font-weight:800;color:var(--hijau);line-height:1.1}
+  .bar{height:10px;background:var(--muda);border-radius:6px;overflow:hidden;margin:8px 0 4px}
+  .bar>i{display:block;height:100%;background:var(--hijau)}
+  .gulir{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{border:1px solid var(--garis);padding:6px 8px;text-align:left;vertical-align:top}
+  th{background:var(--muda)}
+  td.t,th.t{text-align:center}
+  .ya{color:var(--hijau);font-weight:700}.tidak{color:var(--merah);font-weight:700}
+  .materi{white-space:pre-wrap;margin:0 0 8px}
+  .ttd{margin-top:6px;text-align:right}
+  .ttd b{display:inline-block;margin-top:34px;border-top:1px solid var(--teks);padding-top:2px}
+  .tersembunyi{display:none}
+  @media print{
+    body{background:#fff}.tanpa-cetak{display:none!important}
+    header{background:#fff;color:#000;border-bottom:2px solid #000}
+    .kartu{break-inside:avoid;border-color:#999}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Laporan Santri</h1>
+  <p>TPQ Nurul Huda RW 01 Kalisuren</p>
+</header>
+<main>
+  <section id="masuk" class="kartu">
+    <h2>Masuk</h2>
+    <p class="abu">Gunakan No. Induk dan PIN yang diberikan pengurus TPQ.</p>
+    <form id="form" autocomplete="off">
+      <label for="induk">No. Induk</label>
+      <input id="induk" inputmode="text" autocapitalize="off" required>
+      <label for="pin">PIN</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" required>
+      <button class="penuh" id="tombol" type="submit">Lihat Laporan</button>
+      <div id="galat" class="galat" role="alert"></div>
+    </form>
+  </section>
+
+  <section id="laporan" class="tersembunyi"></section>
+</main>
+
+<script>
+"use strict";
+const PROYEK = "tpq-nurul-huda-26";
+const KUNCI_API = "AIzaSyAOkqQZpkGMXriejDEWSoW7ooV-9dtsJUs";
+const FS = "https://firestore.googleapis.com/v1/projects/" + PROYEK + "/databases/(default)/documents";
+
+const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const HARI = ["Ahad","Senin","Selasa","Rabu","Kamis","Jum'at","Sabtu"];
+
+let D = null;            // data laporan satu santri
+let diperbarui = 0;      // waktu data diunggah (ms)
+let mode = "mingguan";   // atau "bulanan"
+let senin = "";          // yyyy-MM-dd
+let bulan = "";          // yyyy-MM
+
+// ---------- tanggal ----------
+const dt = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d, 12); };
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const tambah = (s, n) => { const d = dt(s); d.setDate(d.getDate() + n); return iso(d); };
+const mulaiSenin = s => tambah(s, -((dt(s).getDay() + 6) % 7));
+const panjang = s => { const d = dt(s); return HARI[d.getDay()] + ", " + d.getDate() + " " + BULAN[d.getMonth()] + " " + d.getFullYear(); };
+const pendek = s => { const d = dt(s); return HARI[d.getDay()].slice(0, 3) + ", " + d.getDate() + "/" + String(d.getMonth() + 1).padStart(2, "0"); };
+const namaBulan = b => BULAN[Number(b.slice(5)) - 1] + " " + b.slice(0, 4);
+const geserBulan = (b, n) => { const d = new Date(Number(b.slice(0, 4)), Number(b.slice(5)) - 1 + n, 1, 12); return iso(d).slice(0, 7); };
+function hariKerja() {
+  if (mode === "mingguan") return [0, 1, 2, 3, 4].map(i => tambah(senin, i));
+  const out = []; let t = bulan + "-01";
+  while (t.startsWith(bulan)) { const g = dt(t).getDay(); if (g !== 0 && g !== 6) out.push(t); t = tambah(t, 1); }
+  return out;
+}
+
+// ---------- kunci laporan (sama dengan aplikasi Android) ----------
+async function kunciOnline(noInduk, pin) {
+  const enc = new TextEncoder();
+  const bahan = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveBits"]);
+  const bit = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256",
+    salt: enc.encode("tpq-nurul-huda|" + noInduk), iterations: 200000 }, bahan, 256);
+  let s = ""; new Uint8Array(bit).forEach(b => s += String.fromCharCode(b));
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function ambil(noInduk, pin) {
+  const kunci = await kunciOnline(noInduk, pin);
+  const r = await fetch(FS + "/ortu/k" + kunci + "?key=" + KUNCI_API);
+  if (r.status === 404 || r.status === 403) return null;
+  if (!r.ok) throw new Error("Server menjawab " + r.status);
+  const j = await r.json();
+  const f = j.fields || {};
+  diperbarui = f.d && f.d.integerValue ? Number(f.d.integerValue) : 0;
+  return JSON.parse(f.j.stringValue);
+}
+
+// ---------- tampilan ----------
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const tabel = n => (D.t && D.t[n]) || [];
+const guruKelas = () => { const g = (D.guru || []).find(x => x.username === D.santri.guru_kelas); return g ? g.nama : ""; };
+const rentang = h => [h[0], h[h.length - 1]];
+const dalam = (tgl, h) => { const [a, b] = rentang(h); return tgl >= a && tgl <= b; };
+const statusH = h => (h.sesi ? h.sesi + " - " : "") + (h.lancar ? "Lancar" : "Belum Lancar");
+
+function sectionTabel(judul, kepala, baris) {
+  return '<div class="kartu"><h2>' + esc(judul) + '</h2><div class="gulir"><table><tr>' +
+    kepala.map(k => "<th>" + esc(k) + "</th>").join("") + "</tr>" + baris.join("") + "</table></div></div>";
+}
+const tanda = v => v === 1 || v === true ? '<span class="ya">&#10004;</span>' : '<span class="tidak">&#10008;</span>';
+
+function render() {
+  const h = hariKerja();
+  const per = mode === "bulanan" ? "Bulan " + namaBulan(bulan) : panjang(h[0]) + " s.d. " + panjang(h[4]);
+  const abs = {}; tabel("absensi").forEach(a => abs[a.tanggal] = a.status);
+  const iur = {}; tabel("iuran").forEach(a => iur[a.tanggal] = a.bayar);
+  const sho = {}; tabel("sholat").forEach(a => sho[a.tanggal] = a);
+  let hadir = 0, tercatat = 0;
+  h.forEach(t => { if (abs[t]) { tercatat++; if (abs[t] === "Hadir") hadir++; } });
+  const persen = tercatat ? Math.round(hadir * 100 / tercatat) : null;
+  const s = D.santri;
+  const guru = guruKelas();
+  const kunciSaran = mode === "bulanan" ? "B" + bulan : senin;
+  const saran = tabel("saran").find(x => x.minggu === kunciSaran);
+  const ttd = (saran && saran.guru) || guru || ((D.guru && D.guru[0] && D.guru[0].nama) || "");
+  let o = "";
+
+  o += '<div class="kartu profil"><h2>' + esc(s.nama) + '</h2><div class="abu">No. Induk ' + esc(s.no_induk) +
+    " &bull; Kelas " + esc(s.kelas || "-") + "<br>Guru Kelas: " + esc(guru || "-") + "<br>Orang tua: " + esc(s.nama_ortu || "-") + "</div></div>";
+
+  o += '<div class="kartu tanpa-cetak"><div class="baris"><button class="muda" data-a="mingguan" type="button" ' + (mode === "mingguan" ? 'style="background:var(--hijau);color:#fff"' : "") +
+    '>Mingguan</button><button class="muda" data-a="bulanan" type="button" ' + (mode === "bulanan" ? 'style="background:var(--hijau);color:#fff"' : "") + '>Bulanan</button></div>' +
+    '<div class="baris" style="margin-top:10px"><button class="nav muda" data-a="mundur" type="button" aria-label="Sebelumnya">&lt;</button><div class="pusat">' +
+    esc(mode === "bulanan" ? namaBulan(bulan) : "Senin - Jum'at") + (mode === "mingguan" ? "<br><span class='abu'>" + esc(pendek(h[0]) + " s.d. " + pendek(h[4])) + "</span>" : "") +
+    '</div><button class="nav muda" data-a="maju" type="button" aria-label="Berikutnya">&gt;</button></div></div>';
+
+  o += '<div class="kartu"><div class="abu">Periode</div><div><b>' + esc(per) + "</b></div>" +
+    '<div class="abu" style="margin-top:8px">Kehadiran</div>' +
+    (persen === null ? "<div>Belum ada absensi pada periode ini.</div>" :
+      '<div class="persen">' + persen + '%</div><div class="bar"><i style="width:' + persen + '%"></i></div><div class="abu">' +
+      hadir + " hadir dari " + tercatat + " hari tercatat</div>") + "</div>";
+
+  o += sectionTabel("Absensi dan Iuran Harian", ["Hari / Tanggal", "Absensi", "Iuran"], h.map(t =>
+    "<tr><td>" + esc(panjang(t)) + "</td><td>" + esc(abs[t] || "-") + '</td><td class="t">' + (iur[t] == null ? "-" : tanda(iur[t])) + "</td></tr>"));
+
+  o += sectionTabel("Amaliah Harian Sholat", ["Tanggal", "Subuh", "Dzuhur", "Asar", "Magrib", "Isya"], h.map(t => {
+    const x = sho[t];
+    const c = k => '<td class="t">' + (x ? tanda(x[k] === 1) : "-") + "</td>";
+    return "<tr><td>" + esc(pendek(t)) + "</td>" + c("subuh") + c("dzuhur") + c("asar") + c("magrib") + c("isya") + "</tr>";
+  }));
+
+  const mat = [];
+  h.forEach(t => {
+    if (abs[t] !== "Hadir") return;
+    const m = (D.materi || []).find(x => x.tanggal === t && x.kelas === s.kelas);
+    if (m && m.isi) mat.push("<b>" + esc(panjang(t)) + '</b><p class="materi">' + esc(m.isi) + "</p>");
+  });
+  if (mat.length) o += '<div class="kartu"><h2>Muroja\'ah / Materi Harian</h2>' + mat.join("") + "</div>";
+
+  const jenis = [["TILAWAH", "Tilawah Qur'an - Juz Amma", "Surat"], ["TILAWAH29", "Tilawah Qur'an - Juz 1 s.d. 29", "Surat dan Juz"],
+    ["QURAN", "Hapalan Qur'an - Juz Amma", "Surat"], ["QURAN29", "Hapalan Qur'an - Juz 1 s.d. 29", "Surat dan Juz"],
+    ["IQRO", "Iqro", "Level"], ["HADITS", "Hapalan Hadits", "Tema Hadits"], ["DOA", "Hapalan Do'a Harian", "Nama Do'a"], ["TAJWID", "Tajwid", "Materi"]];
+  const kosong = [];
+  jenis.forEach(([kode, judul, kol]) => {
+    const list = tabel("hafalan").filter(x => x.jenis === kode && dalam(x.tanggal, h)).sort((a, b) => a.tanggal < b.tanggal ? -1 : a.tanggal > b.tanggal ? 1 : 0);
+    if (!list.length) { kosong.push(judul); return; }
+    o += sectionTabel(judul, ["Tanggal", kol, "Ayat / Hal.", "Status"], list.map(x =>
+      "<tr><td>" + esc(pendek(x.tanggal)) + "</td><td>" + esc(x.judul) + "</td><td>" + esc(x.ayat || "-") + "</td><td>" + esc(statusH(x)) + "</td></tr>"));
+  });
+  if (kosong.length) o += '<div class="kartu"><div class="abu">Tidak ada catatan ' + (mode === "bulanan" ? "bulan ini" : "minggu ini") + " untuk: " + esc(kosong.join(", ")) + ".</div></div>";
+
+  const qz = tabel("quiz").filter(x => dalam(x.tanggal, h)).sort((a, b) => a.tanggal < b.tanggal ? -1 : 1);
+  if (qz.length) o += sectionTabel("Quiz Harian", ["Tanggal", "Tema", "Nilai"], qz.map(x =>
+    "<tr><td>" + esc(pendek(x.tanggal)) + "</td><td>" + esc(x.tema) + '</td><td class="t"><b>' + esc(x.nilai) + "</b></td></tr>"));
+
+  const ps = tabel("puasa_sunnah").filter(x => dalam(x.tanggal, h)).sort((a, b) => a.tanggal < b.tanggal ? -1 : 1);
+  let puasa = '<div class="kartu"><h2>Amalan Puasa</h2>';
+  puasa += ps.length ? ps.map(x => "<div>" + esc(panjang(x.tanggal)) + ": " + (x.puasa === 1 ? "Puasa" : "Tidak Puasa") + "</div>").join("")
+    : '<div class="abu">Puasa Senin - Kamis: tidak ada catatan ' + (mode === "bulanan" ? "bulan ini" : "minggu ini") + ".</div>";
+  const rm = tabel("puasa_ramadhan");
+  if (rm.length) {
+    const th = Math.max(...rm.map(x => x.tahun));
+    let ya = 0, tdk = 0; rm.filter(x => x.tahun === th).forEach(x => { if (x.puasa === 1) ya++; else if (x.puasa === 0) tdk++; });
+    puasa += '<div style="margin-top:8px">Rekap Ramadhan ' + th + " H - Puasa: " + ya + " hari &bull; Tidak: " + tdk + " &bull; Belum diisi: " + (30 - ya - tdk) + "</div>";
+  }
+  o += puasa + "</div>";
+
+  o += '<div class="kartu"><h2>Saran dari Guru</h2><p class="materi">' + esc(saran && saran.isi ? saran.isi : "-") + "</p>" +
+    '<div class="ttd">Guru Pembimbing Kelas ' + esc(s.kelas || "-") + ",<br><b>" + esc(ttd || "........") + "</b></div></div>";
+
+  o += '<div class="abu" style="margin:4px 0 12px">Data diperbarui ' + (diperbarui ? esc(new Date(diperbarui).toLocaleString("id-ID")) : "-") +
+    ". Data berasal dari sinkron terakhir pengurus TPQ.</div>";
+  o += '<div class="baris tanpa-cetak"><button type="button" data-a="cetak">Cetak / Simpan PDF</button><button class="muda" type="button" data-a="keluar">Keluar</button></div>';
+
+  const el = document.getElementById("laporan");
+  el.innerHTML = o;
+  el.classList.remove("tersembunyi");
+}
+
+document.getElementById("laporan").addEventListener("click", e => {
+  const a = e.target.closest("button") && e.target.closest("button").dataset.a;
+  if (!a) return;
+  if (a === "mingguan" || a === "bulanan") { mode = a; }
+  else if (a === "mundur" || a === "maju") {
+    const n = a === "mundur" ? -1 : 1;
+    if (mode === "bulanan") bulan = geserBulan(bulan, n); else senin = tambah(senin, 7 * n);
+  } else if (a === "cetak") { window.print(); return; }
+  else if (a === "keluar") { D = null; document.getElementById("laporan").classList.add("tersembunyi"); document.getElementById("masuk").classList.remove("tersembunyi"); document.getElementById("pin").value = ""; return; }
+  render();
+});
+
+document.getElementById("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const induk = document.getElementById("induk").value.trim();
+  const pin = document.getElementById("pin").value;
+  const galat = document.getElementById("galat"), tombol = document.getElementById("tombol");
+  galat.textContent = "";
+  if (!induk || !pin) return;
+  tombol.disabled = true; tombol.textContent = "Memeriksa...";
+  try {
+    const data = await ambil(induk, pin);
+    if (!data) { galat.textContent = "No. Induk atau PIN salah, atau laporan belum disiapkan pengurus TPQ."; return; }
+    try { localStorage.setItem("tpq_induk", induk); } catch (x) {}
+    D = data; mode = "mingguan";
+    senin = mulaiSenin(iso(new Date())); bulan = iso(new Date()).slice(0, 7);
+    document.getElementById("masuk").classList.add("tersembunyi");
+    render(); window.scrollTo(0, 0);
+  } catch (x) {
+    galat.textContent = "Tidak dapat mengambil laporan. Periksa koneksi internet lalu coba lagi.";
+  } finally { tombol.disabled = false; tombol.textContent = "Lihat Laporan"; }
+});
+
+try { const t = localStorage.getItem("tpq_induk"); if (t) document.getElementById("induk").value = t; } catch (x) {}
+</script>
+</body>
+</html>
