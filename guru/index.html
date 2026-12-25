@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; base-uri 'none'; form-action 'none'">
+<title>Guru TPQ Nurul Huda</title>
+<meta name="theme-color" content="#0F6B4C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Guru TPQ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<style>
+  :root{--hijau:#0F6B4C;--muda:#E3F3EB;--merah:#C0392B;--oranye:#B35C00;--teks:#1F2A27;--abu:#66736F;--latar:#F5F8F6;--garis:#D6E2DC;--emas:#E6C35A}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--teks);background:var(--latar)}
+  header{background:var(--hijau);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:5}
+  header .jd{flex:1;min-width:0}
+  header h1{margin:0;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header p{margin:1px 0 0;font-size:12.5px;color:var(--emas)}
+  header button{background:transparent;color:#fff;font-size:24px;line-height:1;padding:6px 10px;border-radius:50%}
+  header button.putar svg{animation:putar 1s linear infinite}
+  @keyframes putar{to{transform:rotate(360deg)}}
+  main{max-width:820px;margin:0 auto;padding:14px}
+  .kartu{background:#fff;border:1px solid var(--garis);border-radius:12px;padding:14px;margin-bottom:12px}
+  label{display:block;font-size:13px;color:var(--abu);margin:10px 0 4px}
+  input,select,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--garis);border-radius:10px;background:#fff;color:var(--teks)}
+  input[type=checkbox],input[type=radio]{width:22px;height:22px;accent-color:var(--hijau);padding:0}
+  textarea{min-height:170px}
+  button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 14px;background:var(--hijau);color:#fff;cursor:pointer}
+  button.muda{background:var(--muda);color:var(--hijau)}
+  button.penuh{width:100%;margin-top:12px}
+  button:disabled{opacity:.45;cursor:default}
+  .baris{display:flex;gap:8px;align-items:center}.baris>*{flex:1}
+  .abu{color:var(--abu);font-size:13px}.galat{color:var(--merah);font-size:14px;margin-top:10px}.oranye{color:var(--oranye);font-size:14px}
+  h2{font-size:16px;color:var(--hijau);margin:14px 0 8px}
+  .menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .menu button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:#fff;color:var(--teks);border:1px solid var(--garis);padding:14px;min-height:88px;text-align:left}
+  .menu button b{width:34px;height:34px;border-radius:50%;background:var(--muda);color:var(--hijau);display:grid;place-items:center}
+  .menu button:disabled{background:#E9EEEB;color:#A0AAA6}
+  .menu button:disabled b{background:#DDE3E0;color:#A9B3AF}
+  .gulir{overflow-x:auto;background:#fff;border:1px solid var(--garis);border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{background:var(--hijau);color:#fff;text-align:left;padding:8px;white-space:nowrap}
+  td{padding:7px 8px;border-top:1px solid var(--garis);vertical-align:top}
+  tr:nth-child(even) td{background:var(--muda)}
+  td.t,th.t{text-align:center}td.t input{margin:0}
+  .kec{font-size:11.5px;color:var(--abu)}
+  .tautan{color:var(--hijau);font-weight:700;background:none;padding:4px 0;text-decoration:underline}
+  .pop{position:absolute;right:10px;top:calc(54px + env(safe-area-inset-top));background:#fff;color:var(--teks);border:1px solid var(--garis);border-radius:10px;box-shadow:0 6px 24px #0003;z-index:9;min-width:230px}
+  .pop button{display:block;width:100%;text-align:left;background:none;color:var(--teks);padding:13px 16px;border-radius:0}
+  .tirai{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+  .modal{background:#fff;width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:16px;max-height:92vh;overflow:auto}
+  @media(min-width:600px){.tirai{align-items:center}.modal{border-radius:16px}}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1F2A27;color:#fff;padding:10px 16px;border-radius:20px;z-index:30;font-size:14px;max-width:90%}
+  .pil{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+  .pil label{display:flex;align-items:center;gap:8px;margin:0;color:var(--teks);font-size:15px}
+  .rk{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .rk .no{width:32px;height:32px;border-radius:50%;background:var(--hijau);color:#fff;font-weight:700;display:grid;place-items:center;flex:none}
+  .rk .isi{flex:1;min-width:0}.rk .bar{height:10px;border-radius:5px;background:var(--muda);margin-top:4px}.rk .bar i{display:block;height:100%;border-radius:5px;background:var(--hijau)}
+  .rk .ket{font-weight:700;color:var(--hijau);font-size:13px;white-space:nowrap}
+  .materi{white-space:pre-wrap;font-size:14px}
+</style>
+</head>
+<body>
+<header id="hd"></header>
+<main id="mn"></main>
+<div id="lapis"></div>
+<script>
+'use strict';
+const SURAT_JUZ30=["An-Naba' (ke-78)", "An-Nazi'at (ke-79)", "'Abasa (ke-80)", "At-Takwir (ke-81)", "Al-Infitar (ke-82)", "Al-Mutaffifin (ke-83)", "Al-Insyiqaq (ke-84)", "Al-Buruj (ke-85)", "At-Tariq (ke-86)", "Al-A'la (ke-87)", "Al-Ghasyiyah (ke-88)", "Al-Fajr (ke-89)", "Al-Balad (ke-90)", "Asy-Syams (ke-91)", "Al-Lail (ke-92)", "Ad-Duha (ke-93)", "Asy-Syarh / Al-Insyirah (ke-94)", "At-Tin (ke-95)", "Al-'Alaq (ke-96)", "Al-Qadr (ke-97)", "Al-Bayyinah (ke-98)", "Az-Zalzalah (ke-99)", "Al-'Adiyat (ke-100)", "Al-Qari'ah (ke-101)", "At-Takasur (ke-102)", "Al-'Asr (ke-103)", "Al-Humazah (ke-104)", "Al-Fil (ke-105)", "Quraisy (ke-106)", "Al-Ma'un (ke-107)", "Al-Kausar (ke-108)", "Al-Kafirun (ke-109)", "An-Nasr (ke-110)", "Al-Lahab (ke-111)", "Al-Ikhlas (ke-112)", "Al-Falaq (ke-113)", "An-Nas (ke-114)"];
+const SURAT_NAMA=["Al-Fatihah", "Al-Baqarah", "Ali 'Imran", "An-Nisa'", "Al-Ma'idah", "Al-An'am", "Al-A'raf", "Al-Anfal", "At-Taubah", "Yunus", "Hud", "Yusuf", "Ar-Ra'd", "Ibrahim", "Al-Hijr", "An-Nahl", "Al-Isra'", "Al-Kahf", "Maryam", "Taha", "Al-Anbiya'", "Al-Hajj", "Al-Mu'minun", "An-Nur", "Al-Furqan", "Asy-Syu'ara'", "An-Naml", "Al-Qasas", "Al-'Ankabut", "Ar-Rum", "Luqman", "As-Sajdah", "Al-Ahzab", "Saba'", "Fatir", "Yasin", "As-Saffat", "Sad", "Az-Zumar", "Gafir", "Fussilat", "Asy-Syura", "Az-Zukhruf", "Ad-Dukhan", "Al-Jasiyah", "Al-Ahqaf", "Muhammad", "Al-Fath", "Al-Hujurat", "Qaf", "Az-Zariyat", "At-Tur", "An-Najm", "Al-Qamar", "Ar-Rahman", "Al-Waqi'ah", "Al-Hadid", "Al-Mujadalah", "Al-Hasyr", "Al-Mumtahanah", "As-Saff", "Al-Jumu'ah", "Al-Munafiqun", "At-Tagabun", "At-Talaq", "At-Tahrim", "Al-Mulk", "Al-Qalam", "Al-Haqqah", "Al-Ma'arij", "Nuh", "Al-Jinn", "Al-Muzzammil", "Al-Muddassir", "Al-Qiyamah", "Al-Insan", "Al-Mursalat"];
+const JUZ_AWAL=[[1, 1], [2, 142], [2, 253], [3, 93], [4, 24], [4, 148], [5, 82], [6, 111], [7, 88], [8, 41], [9, 93], [11, 6], [12, 53], [15, 1], [17, 1], [18, 75], [21, 1], [23, 1], [25, 21], [27, 56], [29, 46], [33, 31], [36, 28], [39, 32], [41, 47], [46, 1], [51, 31], [58, 1], [67, 1], [78, 1]];
+
+const PROYEK = 'tpq-nurul-huda-26', KUNCI_API = 'AIzaSyAOkqQZpkGMXriejDEWSoW7ooV-9dtsJUs', EMAIL = 'staf@tpq.local';
+const AUTH = 'https://identitytoolkit.googleapis.com/v1/', TOKEN_URL = 'https://securetoken.googleapis.com/v1/token';
+const FS = 'https://firestore.googleapis.com/v1/projects/' + PROYEK + '/databases/(default)/documents';
+const LEVEL = ['Iqro 1', 'Iqro 2', 'Iqro 3', 'Iqro 4', 'Iqro 5', 'Iqro 6'];
+const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const KELAS = ['Iqro', 'Juz Amma', "Qur'an"];
+
+// ---------- skema (sama dengan aplikasi Android) ----------
+const TB = {
+  santri: { ref: false, kunci: ['no_induk'] },
+  guru: { ref: false, kunci: ['username'], kol: ['nama', 'username', 'password', 'kelas'] },
+  pengaturan: { ref: false, kunci: ['kunci'] },
+  hafalan: { ref: true, kunci: ['gid'], kol: ['gid', 'jenis', 'judul', 'ayat', 'lancar', 'tanggal', 'sesi'] },
+  sholat: { ref: true, kunci: ['tanggal'], kol: ['tanggal', 'subuh', 'dzuhur', 'asar', 'magrib', 'isya'] },
+  absensi: { ref: true, kunci: ['tanggal'], kol: ['tanggal', 'status'] },
+  iuran: { ref: true, kunci: ['tanggal'], kol: ['tanggal', 'bayar', 'nominal'] },
+  materi: { ref: false, kunci: ['kelas', 'tanggal'], kol: ['kelas', 'tanggal', 'isi', 'guru'] },
+  quiz: { ref: true, kunci: ['tanggal'], kol: ['tanggal', 'tema', 'nilai'] },
+};
+const enc = new TextEncoder();
+function kunciStr(t, n, r) { const k = TB[t].kunci.map(c => String(r[c] == null ? '' : r[c])); return (TB[t].ref ? n + '|' : '') + k.join('|'); }
+function docId(t, kunci) {
+  let s = t + '__';
+  for (const c of enc.encode(kunci)) {
+    if ((c >= 97 && c <= 122) || (c >= 65 && c <= 90) || (c >= 48 && c <= 57) || c === 45) s += String.fromCharCode(c);
+    else s += '_' + c.toString(16).padStart(2, '0');
+  }
+  return s;
+}
+
+// ---------- penyimpanan lokal (IndexedDB) ----------
+let ST = { cursor: '1970-01-01T00:00:00Z', docs: {}, pending: {}, waktu: 0 };
+function idb() {
+  return new Promise((ok, gagal) => {
+    const q = indexedDB.open('tpq-guru', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('kv');
+    q.onsuccess = () => ok(q.result); q.onerror = () => gagal(q.error);
+  });
+}
+async function muatLokal() {
+  try { const db = await idb(); const v = await new Promise((ok, g) => { const r = db.transaction('kv').objectStore('kv').get('st'); r.onsuccess = () => ok(r.result); r.onerror = () => g(r.error); }); if (v && v.docs) ST = v; } catch (e) { /* mulai kosong */ }
+}
+let tunggu = null;
+function simpanLokal() {
+  clearTimeout(tunggu);
+  tunggu = setTimeout(async () => {
+    try { const db = await idb(); db.transaction('kv', 'readwrite').objectStore('kv').put(ST, 'st'); } catch (e) { /* abaikan */ }
+  }, 200);
+}
+async function hapusLokal() { ST = { cursor: '1970-01-01T00:00:00Z', docs: {}, pending: {}, waktu: 0 }; try { const db = await idb(); db.transaction('kv', 'readwrite').objectStore('kv').delete('st'); } catch (e) { } }
+
+// ---------- indeks ----------
+let IX = {};
+function reindex() {
+  IX = { santri: [], guru: [], atur: {}, absen: {}, iuran: {}, sholat: {}, quiz: {}, materi: {}, hafalan: {}, hafAll: [], tbl: {} };
+  const ada = {};
+  for (const id in ST.docs) { const d = ST.docs[id]; if (d.x) continue; (IX.tbl[d.t] = IX.tbl[d.t] || []).push(d.r); if (d.t === 'santri') ada[d.r.no_induk] = 1; }
+  IX.santri = (IX.tbl.santri || []).slice().sort((a, b) => a.nama.localeCompare(b.nama, 'id', { sensitivity: 'base' }));
+  IX.guru = IX.tbl.guru || [];
+  for (const r of IX.tbl.pengaturan || []) IX.atur[r.kunci] = r.nilai;
+  for (const id in ST.docs) {
+    const d = ST.docs[id]; if (d.x) continue; const r = d.r, t = d.t;
+    if (TB[t] && TB[t].ref && !ada[r.n]) continue;       // santri sudah dihapus
+    if (t === 'absensi') IX.absen[r.n + '|' + r.tanggal] = r.status;
+    else if (t === 'iuran') IX.iuran[r.n + '|' + r.tanggal] = r.bayar;
+    else if (t === 'sholat') IX.sholat[r.n + '|' + r.tanggal] = r;
+    else if (t === 'quiz') IX.quiz[r.n + '|' + r.tanggal] = r;
+    else if (t === 'materi') IX.materi[r.kelas + '|' + r.tanggal] = r;
+    else if (t === 'hafalan') { (IX.hafalan[r.n] = IX.hafalan[r.n] || []).push({ r, d: d.d }); IX.hafAll.push(r); }
+  }
+}
+
+// ---------- jaringan ----------
+let TOK = null, KODE = '';
+class Gagal extends Error { constructor(pesan, http, kode) { super(pesan); this.http = http; this.kode = kode || ''; } }
+async function panggil(metode, url, token, badan) {
+  let r;
+  try {
+    r = await fetch(url, { method: metode, headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body: badan ? JSON.stringify(badan) : undefined });
+  } catch (e) { throw new Gagal('Tidak ada koneksi internet.', 0, 'OFFLINE'); }
+  const teks = await r.text(); let js = null; try { js = teks ? JSON.parse(teks) : null; } catch (e) { }
+  if (!r.ok) {
+    let k = ''; try { const o = Array.isArray(js) ? js[0] : js; k = o.error.message || ''; } catch (e) { }
+    throw new Gagal(pesanGalat(r.status, k), r.status, k);
+  }
+  return js;
+}
+function pesanGalat(h, k) {
+  if (k === 'INVALID_LOGIN_CREDENTIALS' || k === 'EMAIL_NOT_FOUND' || k === 'INVALID_PASSWORD') return 'Kode Sinkron salah.';
+  if (k.startsWith('TOO_MANY_ATTEMPTS')) return 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.';
+  if (h === 403 || /permission/i.test(k)) return 'Ditolak server. Periksa aturan keamanan (Rules) Firestore.';
+  return 'Server menolak (' + h + '): ' + k;
+}
+async function masukFirebase(kode) {
+  const r = await panggil('POST', AUTH + 'accounts:signInWithPassword?key=' + KUNCI_API, null, { email: EMAIL, password: kode, returnSecureToken: true });
+  TOK = { id: r.idToken, refresh: r.refreshToken, exp: Date.now() + (parseInt(r.expiresIn, 10) || 3600) * 1000 };
+  KODE = kode;
+}
+async function token() {
+  if (TOK && TOK.exp - 60000 > Date.now()) return TOK.id;
+  if (TOK && TOK.refresh) {
+    try {
+      const r = await panggil('POST', TOKEN_URL + '?key=' + KUNCI_API, null, { grant_type: 'refresh_token', refresh_token: TOK.refresh });
+      TOK = { id: r.id_token, refresh: r.refresh_token, exp: Date.now() + (parseInt(r.expires_in, 10) || 3600) * 1000 }; return TOK.id;
+    } catch (e) { if (e.kode === 'OFFLINE') throw e; }
+  }
+  if (!KODE) throw new Gagal('Sesi berakhir. Silakan masuk lagi.', 401, 'SESI');
+  await masukFirebase(KODE); return TOK.id;
+}
+async function tanyaRekam(batas) {
+  const tk = await token();
+  const q = { structuredQuery: { from: [{ collectionId: 'rekam' }], where: { fieldFilter: { field: { fieldPath: 's' }, op: 'GREATER_THAN_OR_EQUAL', value: { timestampValue: batas } } }, orderBy: [{ field: { fieldPath: 's' }, direction: 'ASCENDING' }], limit: 1000 } };
+  const r = await panggil('POST', FS + ':runQuery', tk, q);
+  const out = [];
+  for (const o of r || []) {
+    const d = o.document; if (!d || !d.fields) continue; const f = d.fields;
+    if (!f.s || !f.d || !f.j) continue;
+    out.push({ id: d.name.split('/').pop(), t: f.t && f.t.stringValue, j: f.j.stringValue, x: !!(f.x && f.x.booleanValue), d: Number(f.d.integerValue), s: f.s.timestampValue });
+  }
+  return out;
+}
+async function tulisRekam(daftar) {
+  const tk = await token();
+  const writes = daftar.map(d => ({
+    update: { name: 'projects/' + PROYEK + '/databases/(default)/documents/rekam/' + d.id, fields: { t: { stringValue: d.t }, d: { integerValue: String(d.d) }, x: { booleanValue: d.x }, j: { stringValue: d.j } } },
+    updateTransforms: [{ fieldPath: 's', setToServerValue: 'REQUEST_TIME' }]
+  }));
+  await panggil('POST', FS + ':commit', tk, { writes });
+}
+
+// ---------- sinkron ----------
+function terapkan(m) {
+  let j; try { j = JSON.parse(m.j); } catch (e) { return 0; }
+  const t = m.t; if (!TB[t]) return 0;
+  const lokal = ST.docs[m.id];
+  if (lokal && lokal.d >= m.d) return 0;
+  ST.docs[m.id] = { t, d: m.d, x: m.x, r: j };
+  delete ST.pending[m.id];
+  return 1;
+}
+async function tarik() {
+  let q = ST.cursor, maks = null, n = 0;
+  for (let h = 0; h < 500; h++) {
+    const p = await tanyaRekam(q);
+    for (const m of p) n += terapkan(m);
+    if (!p.length) break;
+    const akhir = p[p.length - 1].s; maks = akhir;
+    if (p.length < 1000 || akhir === q) break; q = akhir;
+  }
+  if (maks) ST.cursor = maks;
+  return n;
+}
+function jml(o) { return Object.keys(o).length; }
+async function dorong() {
+  const ids = Object.keys(ST.pending); if (!ids.length) return 0;
+  let kirim = 0;
+  for (let i = 0; i < ids.length; i += 200) {
+    const bag = ids.slice(i, i + 200).filter(id => ST.docs[id]);
+    const snap = bag.map(id => ({ id, t: ST.docs[id].t, d: ST.docs[id].d, x: ST.docs[id].x, j: JSON.stringify(ST.docs[id].r) }));
+    await tulisRekam(snap);
+    for (const s of snap) if (ST.docs[s.id] && ST.docs[s.id].d === s.d) delete ST.pending[s.id];
+    kirim += snap.length;
+  }
+  return kirim;
+}
+let sedangSinkron = false;
+async function sinkron(diam) {
+  if (sedangSinkron) return null;
+  sedangSinkron = true; gambarHeader();
+  try {
+    const diterima = await tarik();
+    const dikirim = await dorong();
+    ST.waktu = Date.now(); reindex(); simpanLokal();
+    if (!diam) toast('Selesai. Diterima ' + diterima + ', dikirim ' + dikirim + ' catatan.');
+    return { diterima, dikirim };
+  } catch (e) {
+    reindex(); simpanLokal();
+    if (!diam || e.kode !== 'OFFLINE') toast(e.message || 'Sinkron gagal.');
+    return null;
+  } finally { sedangSinkron = false; gambarHeader(); if (V.layar === 'home') tampil(); }
+}
+function dBerikut(id) { const lama = ST.docs[id]; return Math.max(Date.now(), lama ? lama.d + 1 : 0); }
+function tulis(t, n, baris) {
+  const r = Object.assign({}, TB[t].ref ? { n } : {}, baris);
+  const id = docId(t, kunciStr(t, n, r));
+  ST.docs[id] = { t, d: dBerikut(id), x: false, r }; ST.pending[id] = 1;
+}
+function hapusRekam(t, n, kunciNilai) {
+  const r = Object.assign({}, TB[t].ref ? { n } : {}, kunciNilai);
+  const id = docId(t, kunciStr(t, n, r));
+  if (!ST.docs[id] || ST.docs[id].x) return;
+  ST.docs[id] = { t, d: dBerikut(id), x: true, r }; ST.pending[id] = 1;
+}
+async function selesaiUbah(ket) {
+  reindex(); simpanLokal();
+  const n = jml(ST.pending);
+  try { await dorong(); simpanLokal(); toast(ket + ' (terkirim)'); }
+  catch (e) { toast(ket + '. Belum terkirim (' + n + ' menunggu): ' + (e.message || '') + ' Tekan ikon segarkan nanti.'); }
+  gambarHeader();
+}
+
+// ---------- kata sandi (format sama dengan aplikasi) ----------
+const b64 = {
+  dari: u8 => btoa(String.fromCharCode(...u8)),
+  ke: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)),
+};
+async function turunan(plain, salt) {
+  const k = await crypto.subtle.importKey('raw', enc.encode(plain), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 60000 }, k, 256));
+}
+async function cocok(plain, simpan) {
+  if (!simpan) return false; const p = simpan.split(':'); if (p.length !== 2) return false;
+  try {
+    const a = await turunan(plain, b64.ke(p[0])), b = b64.ke(p[1]);
+    if (a.length !== b.length) return false; let beda = 0; for (let i = 0; i < a.length; i++) beda |= a[i] ^ b[i]; return beda === 0;
+  } catch (e) { return false; }
+}
+async function hashBaru(plain) { const salt = crypto.getRandomValues(new Uint8Array(16)); return b64.dari(salt) + ':' + b64.dari(await turunan(plain, salt)); }
+
+// ---------- pembantu umum ----------
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+function hariIni() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function akhirPekan(iso) { const h = new Date(iso + 'T12:00:00').getDay(); return h === 0 || h === 6; }
+function tglPendek(iso) { const [y, m, d] = iso.split('-'); return parseInt(d, 10) + ' ' + BULAN[parseInt(m, 10) - 1]; }
+function tglPanjang(iso) { const h = ['Ahad', 'Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu'][new Date(iso + 'T12:00:00').getDay()]; const [y, m, d] = iso.split('-'); return h + ', ' + parseInt(d, 10) + ' ' + BULAN[parseInt(m, 10) - 1] + ' ' + y; }
+let toastT = null;
+function toast(t) { let e = $('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.className = 'toast'; document.body.appendChild(e); } e.textContent = t; e.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => e.style.display = 'none', 4500); }
+const IKON_SEGAR = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5" stroke-linejoin="round"/></svg>';
+const IKON_TITIK = '<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
+
+// ---------- keadaan ----------
+let V = { layar: 'login', tgl: hariIni(), lain: false, semua: false, draf: {}, kelas: KELAS[0], periode: 0, kat: 0, menu: false, doaTerakhir: '' };
+let GURU = null;   // {nama, username}
+const JUDUL = { absen: 'Absensi / Iuran Harian', iqro: 'Iqro', juzamma: 'Juz Amma', quran: "Qur'an", doa: "Do'a Harian", amalan: 'Amalan Harian (Shalat)', quiz: 'Quiz Harian', materi: "Muroja'ah / Materi Harian", ranking: 'Ranking Prestasi' };
+const JENIS = { iqro: 'IQRO', juzamma: 'QURAN', quran: 'QURAN29', doa: 'DOA' };
+function pindah(l, o) { V = Object.assign(V, { layar: l, draf: {}, menu: false, lain: false, semua: false }, o || {}); tampil(); window.scrollTo(0, 0); }
+function santriku() { return IX.santri.filter(s => V.lain || s.guru_kelas === GURU.username); }
+function ambilDraf() { document.querySelectorAll('[data-k]').forEach(e => { V.draf[e.dataset.k] = e.type === 'checkbox' ? e.checked : e.value; }); }
+function dv(k, awal) { return Object.prototype.hasOwnProperty.call(V.draf, k) ? V.draf[k] : awal; }
+function adaAbsenHariIni() { const h = hariIni(); return IX.santri.some(s => s.guru_kelas === GURU.username && IX.absen[s.no_induk + '|' + h] !== undefined); }
+
+// ---------- tampilan ----------
+function gambarHeader() {
+  const h = $('hd');
+  if (V.layar === 'login') { h.innerHTML = '<div class="jd"><h1>Guru TPQ Nurul Huda</h1><p>Monitoring Santri · RW 01 Kalisuren</p></div>'; return; }
+  const kembali = V.layar !== 'home';
+  h.innerHTML = (kembali ? '<button id="kb" aria-label="Kembali">←</button>' : '') + '<div class="jd"><h1>' + esc(V.layar === 'home' ? 'TPQ Nurul Huda' : JUDUL[V.layar]) + '</h1><p>Guru: ' + esc(GURU.nama) + '</p></div>'
+    + '<button id="sg" aria-label="Segarkan" class="' + (sedangSinkron ? 'putar' : '') + '">' + IKON_SEGAR + '</button><button id="mt" aria-label="Menu">' + IKON_TITIK + '</button>';
+  if (kembali) $('kb').onclick = () => pindah('home');
+  $('sg').onclick = () => { ambilDraf(); sinkron(false).then(() => { if (V.layar !== 'home') tampil(); }); };
+  $('mt').onclick = () => { V.menu = !V.menu; tampilMenu(); };
+  tampilMenu();
+}
+function tampilMenu() {
+  let p = $('pop'); if (p) p.remove(); if (!V.menu) return;
+  p = document.createElement('div'); p.id = 'pop'; p.className = 'pop';
+  p.innerHTML = '<button data-a="iuran" disabled title="Segera hadir">Pendapatan Iuran (belum tersedia di web)</button><button data-a="rank">Grafik Ranking Prestasi (Top 10)</button><button data-a="sandi">Ganti Password</button><button data-a="keluar">Keluar</button>';
+  document.body.appendChild(p);
+  p.onclick = e => { const a = e.target.dataset.a; V.menu = false; tampilMenu(); if (a === 'rank') pindah('ranking'); else if (a === 'sandi') formSandi(); else if (a === 'keluar') keluar(); };
+}
+function tampil() {
+  gambarHeader();
+  const m = $('mn'); m.onkeydown = null;
+  switch (V.layar) {
+    case 'login': return layarLogin(m);
+    case 'home': return layarHome(m);
+    case 'absen': return layarAbsen(m);
+    case 'iqro': case 'juzamma': case 'quran': case 'doa': return layarHafalan(m);
+    case 'amalan': case 'quiz': return layarHarian(m);
+    case 'materi': return layarMateri(m);
+    case 'ranking': return layarRanking(m);
+  }
+}
+
+// ----- login -----
+function layarLogin(m) {
+  const ingat = !!localStorage.getItem('tpq_kode');
+  m.innerHTML = '<div class="kartu"><h2 style="margin-top:0">Masuk sebagai guru</h2>'
+    + '<label>Kode Sinkron (dari pengurus)</label><input id="kode" type="password" autocomplete="off" value="' + esc(localStorage.getItem('tpq_kode') || sessionStorage.getItem('tpq_kode') || '') + '">'
+    + '<label>Nama pengguna</label><input id="un" autocomplete="username" autocapitalize="none" value="' + esc(localStorage.getItem('tpq_un') || '') + '">'
+    + '<label>Password</label><input id="pw" type="password" autocomplete="current-password">'
+    + '<label class="pil" style="color:var(--teks)"><input id="ingat" type="checkbox"' + (ingat ? ' checked' : '') + '> Ingat Kode Sinkron di perangkat ini</label>'
+    + '<div class="abu">Jangan centang bila ini komputer/HP umum atau bersama.</div>'
+    + '<button class="penuh" id="masuk">Masuk</button><div class="galat" id="gl"></div></div>'
+    + '<p class="abu">Data disinkronkan dari database yang sama dengan aplikasi Android. Hanya guru terdaftar yang bisa masuk.</p>';
+  $('masuk').onclick = masuk;
+  m.onkeydown = e => { if (e.key === 'Enter') masuk(); };
+}
+let salahBeruntun = 0;
+async function masuk() {
+  const kode = $('kode').value, un = $('un').value.trim(), pw = $('pw').value, tb = $('masuk'), gl = $('gl');
+  gl.textContent = '';
+  if (!kode || !un || !pw) { gl.textContent = 'Isi Kode Sinkron, nama pengguna, dan password.'; return; }
+  if (salahBeruntun >= 5) { gl.textContent = 'Terlalu banyak percobaan salah. Muat ulang halaman, lalu coba lagi.'; return; }
+  tb.disabled = true; tb.textContent = 'Memeriksa...';
+  try {
+    let daring = true;
+    try { await masukFirebase(kode); } catch (e) { if (e.kode === 'OFFLINE' && jml(ST.docs) > 0) daring = false; else throw e; }
+    if (daring) { tb.textContent = 'Mengambil data...'; try { await tarik(); await dorong(); ST.waktu = Date.now(); } catch (e) { if (e.kode !== 'OFFLINE') throw e; } simpanLokal(); }
+    reindex();
+    const g = IX.guru.find(x => x.username === un);
+    if (!g || !g.password || !(await cocok(pw, g.password))) { salahBeruntun++; gl.textContent = 'Nama pengguna atau password salah, atau akun guru belum diberi password oleh admin.'; return; }
+    GURU = { nama: g.nama, username: g.username };
+    sessionStorage.setItem('tpq_guru', JSON.stringify(GURU)); sessionStorage.setItem('tpq_kode', kode); localStorage.setItem('tpq_un', un);
+    if ($('ingat').checked) localStorage.setItem('tpq_kode', kode); else localStorage.removeItem('tpq_kode');
+    if (!daring) toast('Mode offline: memakai data tersimpan di perangkat ini.');
+    pindah('home');
+  } catch (e) { gl.textContent = e.message || 'Gagal masuk.'; }
+  finally { tb.disabled = false; tb.textContent = 'Masuk'; }
+}
+function keluar() { sessionStorage.clear(); GURU = null; TOK = null; KODE = ''; V.menu = false; tampilMenu(); pindah('login'); }
+
+// ----- home -----
+function layarHome(m) {
+  const aktif = adaAbsenHariIni();
+  const nama = ['Absensi / Iuran', 'Iqro', 'Juz Amma', "Qur'an", "Do'a", 'Amalan Harian', 'Quiz Harian', "Materi / Muroja'ah"];
+  const tuju = ['absen', 'iqro', 'juzamma', 'quran', 'doa', 'amalan', 'quiz', 'materi'];
+  m.innerHTML = '<div class="menu">' + nama.map((n, i) => '<button data-l="' + tuju[i] + '"' + (i > 0 && !aktif ? ' disabled' : '') + '><b>' + (i + 1) + '</b>' + esc(n) + '</button>').join('') + '</div>'
+    + (aktif ? '' : '<p class="abu">Tombol 2–8 aktif setelah absensi hari ini diisi.</p>')
+    + '<p class="abu">Sinkron terakhir: ' + (ST.waktu ? new Date(ST.waktu).toLocaleString('id-ID') : 'belum pernah') + (jml(ST.pending) ? ' · ' + jml(ST.pending) + ' catatan belum terkirim' : '') + '</p>'
+    + (IX.santri.some(s => s.guru_kelas === GURU.username) ? '' : '<p class="oranye">Belum ada santri dengan Anda sebagai guru kelas. Minta admin mengatur Guru Kelas di data santri.</p>');
+  m.querySelectorAll('[data-l]').forEach(b => b.onclick = () => pindah(b.dataset.l, { tgl: hariIni() }));
+}
+
+// ----- pembantu layar harian -----
+function barisAtas(judulTombol) {
+  return '<div class="kartu"><div class="baris"><div><b>' + esc(tglPanjang(V.tgl)) + '</b></div><div style="flex:0 0 150px"><input type="date" id="tgl" value="' + V.tgl + '"></div></div>' + (judulTombol || '') + '</div>';
+}
+function pasangAtas() {
+  const t = $('tgl'); if (t) t.onchange = () => { if (t.value) { V.tgl = t.value; V.draf = {}; tampil(); } };
+  const l = $('lain'); if (l) l.onclick = () => { ambilDraf(); V.lain = !V.lain; tampil(); };
+  const s = $('semua'); if (s) s.onclick = () => { ambilDraf(); V.semua = !V.semua; tampil(); };
+}
+function besarIuran() { return parseInt(IX.atur.iuran_harian, 10) || 0; }
+
+// ----- absensi / iuran -----
+function layarAbsen(m) {
+  const d = santriku();
+  let h = barisAtas('<div class="baris" style="margin-top:10px"><button class="muda" id="lain">' + (V.lain ? 'Hanya santri saya' : 'Tampilkan santri guru lain') + '</button></div>');
+  if (akhirPekan(V.tgl)) h += '<p class="oranye">Tanggal ini hari Sabtu/Ahad. Absensi dan iuran hanya Senin sampai Jum\'at. Pilih tanggal lain.</p>';
+  else if (!d.length) h += '<p class="abu">' + (V.lain ? 'Belum ada santri.' : 'Belum ada santri dengan Anda sebagai guru kelas. Tekan Tampilkan santri guru lain.') + '</p>';
+  else {
+    h += '<div class="gulir"><table><tr><th>No</th><th>Nama Santri</th><th class="t">Absensi</th><th class="t">Iuran</th></tr>';
+    d.forEach((s, i) => {
+      const n = s.no_induk, st = IX.absen[n + '|' + V.tgl] || '', bay = IX.iuran[n + '|' + V.tgl] === 1;
+      h += '<tr><td>' + (i + 1) + '</td><td>' + esc(s.nama) + '<div class="kec">Kelas ' + esc(s.kelas) + '</div>' + (st && st !== 'Hadir' ? '<b style="color:' + (st === 'Alpa' ? 'var(--merah)' : 'var(--oranye)') + '">' + esc(st) + '</b>' : '') + '</td>'
+        + '<td class="t"><input type="checkbox" data-k="a:' + esc(n) + '"' + (dv('a:' + n, st === 'Hadir') ? ' checked' : '') + '></td>'
+        + '<td class="t"><input type="checkbox" data-k="i:' + esc(n) + '"' + (dv('i:' + n, bay) ? ' checked' : '') + '></td></tr>';
+    });
+    h += '</table></div><p class="abu">Centang = hadir / bayar iuran. Saat Simpan, yang tidak dicentang dicatat Alpa dan tidak bayar. Status Izin atau Sakit yang sudah ada tidak berubah.</p><button class="penuh" id="simpan">Simpan</button>';
+  }
+  m.innerHTML = h; pasangAtas();
+  if ($('simpan')) $('simpan').onclick = async () => {
+    let ubah = 0; const besar = besarIuran();
+    for (const s of santriku()) {
+      const n = s.no_induk, awal = IX.absen[n + '|' + V.tgl] || '', awalI = IX.iuran[n + '|' + V.tgl] === 1 ? 1 : 0;
+      const a = document.querySelector('[data-k="a:' + CSS.escape(n) + '"]'), c = document.querySelector('[data-k="i:' + CSS.escape(n) + '"]');
+      const absen = a.checked ? 'Hadir' : (awal === '' || awal === 'Hadir') ? 'Alpa' : awal, iur = c.checked ? 1 : 0;
+      if (absen !== awal) { tulis('absensi', n, { tanggal: V.tgl, status: absen }); ubah++; }
+      if (iur !== awalI) { tulis('iuran', n, { tanggal: V.tgl, bayar: iur, nominal: iur ? besar : 0 }); ubah++; }
+    }
+    V.draf = {};
+    if (!ubah) toast('Tidak ada perubahan.'); else await selesaiUbah('Tersimpan (' + ubah + ' perubahan)');
+    tampil();
+  };
+}
+
+// ----- iqro / juz amma / quran / doa -----
+function terakhir(n, jenis) {
+  const l = (IX.hafalan[n] || []).filter(x => x.r.jenis === jenis).sort((a, b) => (b.r.tanggal.localeCompare(a.r.tanggal)) || (b.d - a.d));
+  return l[0] ? l[0].r : null;
+}
+function layarHafalan(m) {
+  const jenis = JENIS[V.layar];
+  const semuaKu = santriku(), d = semuaKu.filter(s => V.semua || IX.absen[s.no_induk + '|' + V.tgl] === 'Hadir');
+  let h = barisAtas('<div class="baris" style="margin-top:10px"><button class="muda" id="semua">' + (V.semua ? 'Hanya yang hadir' : 'Semua santri') + '</button><button class="muda" id="lain">' + (V.lain ? 'Hanya santri saya' : 'Santri guru lain') + '</button></div>'
+    + '<div class="abu" style="margin-top:6px">' + d.length + (V.semua ? ' santri (semua)' : ' santri hadir dari ' + semuaKu.length) + '</div>');
+  if (!d.length) h += '<p class="abu">' + (V.semua ? 'Belum ada santri untuk ditampilkan.' : 'Belum ada santri yang hadir. Isi absensi lebih dulu, atau tekan Semua santri.') + '</p>';
+  else {
+    h += '<div class="gulir"><table><tr><th>No</th><th>Nama Santri</th><th>Catatan Terakhir</th></tr>';
+    d.forEach((s, i) => {
+      const c = terakhir(s.no_induk, jenis);
+      const ct = c ? esc(c.judul) + (c.ayat ? ' : ' + esc(c.ayat) : '') + '<br>' + esc((c.sesi ? c.sesi + ' - ' : '') + (c.lancar === 1 ? 'Lancar' : 'Belum Lancar')) + ' (' + tglPendek(c.tanggal) + ')' : '-';
+      h += '<tr><td>' + (i + 1) + '</td><td>' + esc(s.nama) + '<div class="kec">Kelas ' + esc(s.kelas) + '</div></td><td><span class="abu">' + ct + '</span><br><button class="tautan" data-n="' + esc(s.no_induk) + '">+ Tambah catatan</button></td></tr>';
+    });
+    h += '</table></div>';
+  }
+  m.innerHTML = h; pasangAtas();
+  m.querySelectorAll('[data-n]').forEach(b => b.onclick = () => formCatatan(IX.santri.find(s => s.no_induk === b.dataset.n)));
+}
+function opsiSuratJuz() {
+  let h = '';
+  for (let j = 1; j <= 29; j++) {
+    const a = JUZ_AWAL[j - 1][0], nx = JUZ_AWAL[j], akhir = nx[1] === 1 ? nx[0] - 1 : nx[0];
+    h += '<optgroup label="Juz ' + j + '">';
+    for (let s = a; s <= akhir; s++) { const v = SURAT_NAMA[s - 1] + ' (ke-' + s + '), Juz ' + j; h += '<option>' + esc(v) + '</option>'; }
+    h += '</optgroup>';
+  }
+  return h;
+}
+function formCatatan(s) {
+  const mode = V.layar, doa = mode === 'doa';
+  const pilih = mode === 'iqro' ? '<label>Level</label><select id="fj"><option value="">-- Pilih Level --</option>' + LEVEL.map(x => '<option>' + x + '</option>').join('') + '</select>'
+    : mode === 'juzamma' ? '<label>Nama Surat</label><select id="fj"><option value="">-- Pilih Surat --</option>' + SURAT_JUZ30.map(x => '<option>' + esc(x) + '</option>').join('') + '</select>'
+      : mode === 'quran' ? '<label>Nama Surat</label><select id="fj"><option value="">-- Pilih Surat --</option>' + opsiSuratJuz() + '</select>'
+        : '<label>Nama Do\'a</label><input id="fj" placeholder="Contoh: Do\'a sebelum makan" value="' + esc(V.doaTerakhir) + '">';
+  const lap = $('lapis');
+  lap.innerHTML = '<div class="tirai"><div class="modal"><h2 style="margin-top:0">Tambah Catatan — ' + esc(JUDUL[mode]) + '</h2><b>' + esc(s.nama) + '</b>' + pilih
+    + (doa ? '' : '<label>' + (mode === 'iqro' ? 'Halaman (opsional)' : 'Ayat (contoh: 1-7)') + '</label><input id="fa">')
+    + '<label>Status</label><div class="pil"><label><input type="radio" name="sesi" value="Baru" checked> Baru</label><label><input type="radio" name="sesi" value="Mengulang"> Mengulang</label></div>'
+    + '<label>Keterangan</label><div class="pil"><label><input type="radio" name="ket" value="1" checked> Lancar</label><label><input type="radio" name="ket" value="0"> Belum Lancar</label></div>'
+    + '<div class="baris" style="margin-top:14px"><button class="muda" id="bt">Batal</button><button id="sm">Simpan</button></div></div></div>';
+  $('bt').onclick = () => lap.innerHTML = '';
+  $('sm').onclick = async () => {
+    const judul = $('fj').value.trim();
+    if (!judul) { toast(doa ? 'Isi nama do\'a terlebih dahulu.' : 'Pilih ' + (mode === 'iqro' ? 'level' : 'surat') + ' terlebih dahulu.'); return; }
+    const gid = Array.from(crypto.getRandomValues(new Uint8Array(8))).map(b => b.toString(16).padStart(2, '0')).join('');
+    tulis('hafalan', s.no_induk, { gid, jenis: JENIS[mode], judul, ayat: doa ? '' : $('fa').value.trim(), lancar: document.querySelector('[name=ket]:checked').value === '1' ? 1 : 0, tanggal: V.tgl, sesi: document.querySelector('[name=sesi]:checked').value });
+    if (doa) V.doaTerakhir = judul;
+    lap.innerHTML = ''; ambilDraf(); await selesaiUbah('Catatan disimpan'); tampil();
+  };
+}
+
+// ----- amalan & quiz -----
+function layarHarian(m) {
+  const amalan = V.layar === 'amalan';
+  const semuaKu = santriku(), d = semuaKu.filter(s => V.semua || IX.absen[s.no_induk + '|' + V.tgl] === 'Hadir');
+  const q0 = d.map(s => IX.quiz[s.no_induk + '|' + V.tgl]).find(x => x);
+  let h = barisAtas('<div class="baris" style="margin-top:10px"><button class="muda" id="semua">' + (V.semua ? 'Hanya yang hadir' : 'Semua santri') + '</button><button class="muda" id="lain">' + (V.lain ? 'Hanya santri saya' : 'Santri guru lain') + '</button></div>'
+    + '<div class="abu" style="margin-top:6px">' + d.length + (V.semua ? ' santri (semua)' : ' santri hadir dari ' + semuaKu.length) + '</div>'
+    + (amalan ? '' : '<label>Tema Quiz hari ini</label><input data-k="tema" placeholder="Contoh: Rukun Islam" value="' + esc(dv('tema', q0 ? q0.tema : '')) + '">'));
+  if (!d.length) h += '<p class="abu">' + (V.semua ? 'Belum ada santri untuk ditampilkan.' : 'Belum ada santri yang hadir. Isi absensi lebih dulu, atau tekan Semua santri.') + '</p>';
+  else {
+    h += '<div class="gulir"><table><tr><th>No</th><th>Nama Santri</th>' + (amalan ? ['Su', 'Dz', 'As', 'Ma', 'Is'].map(x => '<th class="t">' + x + '</th>').join('') : '<th>Nilai</th>') + '</tr>';
+    const kol = ['subuh', 'dzuhur', 'asar', 'magrib', 'isya'];
+    d.forEach((s, i) => {
+      const n = s.no_induk;
+      h += '<tr><td>' + (i + 1) + '</td><td>' + esc(s.nama) + '<div class="kec">Kelas ' + esc(s.kelas) + '</div></td>';
+      if (amalan) { const a = IX.sholat[n + '|' + V.tgl]; kol.forEach((k, j) => h += '<td class="t"><input type="checkbox" data-k="s' + j + ':' + esc(n) + '"' + (dv('s' + j + ':' + n, a && a[k] === 1) ? ' checked' : '') + '></td>'); }
+      else { const q = IX.quiz[n + '|' + V.tgl]; h += '<td><input type="number" inputmode="numeric" min="0" max="100" style="width:90px" data-k="v:' + esc(n) + '" placeholder="0-100" value="' + esc(dv('v:' + n, q ? q.nilai : '')) + '"></td>'; }
+      h += '</tr>';
+    });
+    h += '</table></div><button class="penuh" id="simpan">Simpan</button>';
+  }
+  m.innerHTML = h; pasangAtas();
+  if ($('simpan')) $('simpan').onclick = amalan ? simpanAmalan : simpanQuiz;
+}
+async function simpanAmalan() {
+  const d = santriku().filter(s => V.semua || IX.absen[s.no_induk + '|' + V.tgl] === 'Hadir'); let jumlah = 0;
+  const kol = ['subuh', 'dzuhur', 'asar', 'magrib', 'isya'];
+  for (const s of d) {
+    const n = s.no_induk, a = IX.sholat[n + '|' + V.tgl]; const baru = {}; let beda = false, ada = false;
+    kol.forEach((k, j) => { const c = document.querySelector('[data-k="s' + j + ':' + CSS.escape(n) + '"]').checked; baru[k] = c ? 1 : 0; if ((a ? a[k] === 1 : false) !== c) beda = true; if (c) ada = true; });
+    if (beda && (ada || a)) { tulis('sholat', n, Object.assign({ tanggal: V.tgl }, baru)); jumlah++; }
+  }
+  V.draf = {}; if (!jumlah) toast('Tidak ada yang disimpan.'); else await selesaiUbah('Tersimpan (' + jumlah + ' catatan)'); tampil();
+}
+async function simpanQuiz() {
+  const d = santriku().filter(s => V.semua || IX.absen[s.no_induk + '|' + V.tgl] === 'Hadir'); const tema = document.querySelector('[data-k=tema]').value.trim(); let jumlah = 0;
+  const kerja = [];
+  for (const s of d) {
+    const n = s.no_induk, v = document.querySelector('[data-k="v:' + CSS.escape(n) + '"]').value.trim(), lama = IX.quiz[n + '|' + V.tgl];
+    if (v === '') { if (lama) kerja.push(() => hapusRekam('quiz', n, { tanggal: V.tgl })); continue; }
+    const a = /^\d+$/.test(v) ? parseInt(v, 10) : -1;
+    if (a < 0 || a > 100) { toast(s.nama + ': nilai harus 0 sampai 100.'); return; }
+    if (!tema) { toast('Isi tema quiz terlebih dahulu.'); return; }
+    if (!lama || String(lama.nilai) !== String(a) || lama.tema !== tema) kerja.push(() => tulis('quiz', n, { tanggal: V.tgl, tema, nilai: a }));
+  }
+  kerja.forEach(f => { f(); jumlah++; });
+  V.draf = {}; if (!jumlah) toast('Tidak ada yang disimpan.'); else await selesaiUbah('Tersimpan (' + jumlah + ' catatan)'); tampil();
+}
+
+// ----- materi -----
+function layarMateri(m) {
+  const ada = IX.materi[V.kelas + '|' + V.tgl];
+  let h = '<div class="kartu"><div class="pil">' + KELAS.map(k => '<button class="' + (k === V.kelas ? '' : 'muda') + '" data-kl="' + esc(k) + '">' + esc(k) + '</button>').join('') + '</div>' + barisAtas().replace('<div class="kartu">', '<div>');
+  h += '</div>';
+  if (akhirPekan(V.tgl)) h += '<p class="oranye">Tanggal ini hari Sabtu/Ahad. Materi hanya Senin sampai Jum\'at. Pilih tanggal lain.</p>';
+  else h += '<h2>Materi / muroja\'ah hari ini</h2><textarea data-k="isi" placeholder="Tulis materi atau muroja\'ah, misalnya: Muroja\'ah Surat Al-Ikhlas dan Al-Falaq; materi: adab makan dan minum.">' + esc(dv('isi', ada ? ada.isi : '')) + '</textarea>'
+    + '<p class="abu">Teks ini tampil di laporan hanya untuk santri yang hadir pada tanggal tersebut. Kosongkan lalu Simpan untuk menghapus.</p><button class="penuh" id="simpan">Simpan</button>';
+  h += '<h2>Materi yang pernah Anda tulis</h2>';
+  const r = (IX.tbl.materi || []).filter(x => x.guru === GURU.nama).sort((a, b) => b.tanggal.localeCompare(a.tanggal) || a.kelas.localeCompare(b.kelas));
+  h += r.length ? r.map(x => '<div class="kartu" style="cursor:pointer" data-m="' + esc(x.kelas) + '|' + x.tanggal + '"><b>' + esc(tglPanjang(x.tanggal)) + ' — TPQ ' + esc(x.kelas) + '</b><div class="materi">' + esc(x.isi.length > 160 ? x.isi.slice(0, 160) + '...' : x.isi) + '</div></div>').join('') : '<p class="abu">Belum ada.</p>';
+  m.innerHTML = h; pasangAtas();
+  m.querySelectorAll('[data-kl]').forEach(b => b.onclick = () => { V.kelas = b.dataset.kl; V.draf = {}; tampil(); });
+  m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const [k, t] = b.dataset.m.split('|'); V.kelas = k; V.tgl = t; V.draf = {}; tampil(); window.scrollTo(0, 0); });
+  if ($('simpan')) $('simpan').onclick = async () => {
+    const isi = document.querySelector('[data-k=isi]').value.trim();
+    if (!isi) { if (ada) hapusRekam('materi', null, { kelas: V.kelas, tanggal: V.tgl }); else { toast('Tidak ada yang disimpan.'); return; } }
+    else tulis('materi', null, { kelas: V.kelas, tanggal: V.tgl, isi, guru: GURU.nama });
+    V.draf = {}; await selesaiUbah(isi ? 'Materi disimpan' : 'Materi dihapus'); tampil();
+  };
+}
+
+// ----- ranking -----
+const KAT = ['Santri paling rajin hadir', 'Santri hapal doa terbanyak', 'Santri paling rajin shalat', 'Santri nilai quiz tertinggi', 'Santri Iqro the best', 'Santri Juz Amma the best', "Santri Qur'an the best"];
+const KET = ['Jumlah hari hadir', "Jumlah do'a berstatus Lancar", 'Jumlah shalat yang dicentang', 'Rata-rata nilai quiz', 'Level Iqro tertinggi yang Lancar', 'Jumlah surat Juz Amma yang Lancar', "Jumlah surat Qur'an (juz 1-29) yang Lancar"];
+function angkaPertama(s) { const m = /\d{1,6}/.exec(s || ''); return m ? parseInt(m[0], 10) : 0; }
+function hitungRanking(k, awal, akhir) {
+  const ok = t => t >= awal && t <= akhir, per = {}, nama = {};
+  IX.santri.forEach(s => { per[s.no_induk] = { n: s, v: 0, c: 0, set: new Set(), lb: '' }; });
+  const P = n => per[n];
+  if (k === 0) for (const key in IX.absen) { const [n, t] = key.split('|'); if (IX.absen[key] === 'Hadir' && ok(t) && P(n)) P(n).v++; }
+  else if (k === 2) for (const key in IX.sholat) { const [n, t] = key.split('|'); const r = IX.sholat[key]; if (ok(t) && P(n)) P(n).v += ['subuh', 'dzuhur', 'asar', 'magrib', 'isya'].reduce((a, c) => a + (r[c] === 1 ? 1 : 0), 0); }
+  else if (k === 3) for (const key in IX.quiz) { const [n, t] = key.split('|'); const r = IX.quiz[key]; if (ok(t) && P(n)) { P(n).v += Number(r.nilai); P(n).c++; } }
+  else for (const r of IX.hafAll) {
+    if (!ok(r.tanggal) || r.lancar !== 1 || !P(r.n)) continue; const p = P(r.n);
+    if (k === 1 && r.jenis === 'DOA') p.set.add(r.judul);
+    else if (k === 5 && r.jenis === 'QURAN') p.set.add(r.judul);
+    else if (k === 6 && r.jenis === 'QURAN29') p.set.add(r.judul);
+    else if (k === 4 && r.jenis === 'IQRO') { const lv = angkaPertama(r.judul); if (lv > 0) { const h = angkaPertama(r.ayat), sk = lv * 10000 + Math.min(h, 9999); if (sk > p.v) { p.v = sk; p.lb = 'Iqro ' + lv + (h > 0 ? ' hal. ' + h : ''); } } }
+  }
+  const out = [];
+  for (const n in per) {
+    const p = per[n]; let v = p.v, lb = '';
+    if (k === 0) lb = v + ' hari'; else if (k === 2) lb = v + ' shalat';
+    else if (k === 3) { if (!p.c) continue; v = p.v / p.c; lb = v.toFixed(1).replace('.', ',') + ' (' + p.c + ' quiz)'; }
+    else if (k === 4) lb = p.lb;
+    else if (k === 1) { v = p.set.size; lb = v + " do'a"; } else { v = p.set.size; lb = v + ' surat'; }
+    if (v > 0) out.push({ nama: p.n.nama, kelas: p.n.kelas, v, lb });
+  }
+  out.sort((a, b) => b.v - a.v || a.nama.localeCompare(b.nama, 'id', { sensitivity: 'base' }));
+  return out.slice(0, 10);
+}
+function layarRanking(m) {
+  let awal = '0000-01-01', akhir = '9999-12-31';
+  if (V.periode === 1) { const h = hariIni().slice(0, 8); awal = h + '01'; akhir = h + '31'; }
+  const list = hitungRanking(V.kat, awal, akhir), maks = list[0] ? list[0].v : 1, warna = ['#D4A017', '#8E9A9F', '#B87333'];
+  let h = '<div class="kartu"><select id="kat">' + KAT.map((x, i) => '<option value="' + i + '"' + (i === V.kat ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>'
+    + '<label>Periode</label><select id="per"><option value="0"' + (V.periode === 0 ? ' selected' : '') + '>Semua waktu</option><option value="1"' + (V.periode === 1 ? ' selected' : '') + '>Bulan ini</option></select></div>'
+    + '<div class="abu" style="margin-bottom:8px">' + esc(KET[V.kat]) + ' • ' + (V.periode ? 'bulan ini' : 'semua waktu') + '</div>';
+  if (!list.length) h += '<p class="abu">Belum ada data untuk kategori ini.</p>';
+  list.forEach((x, i) => { const w = Math.max(3, Math.min(100, x.v / maks * 100)); h += '<div class="kartu rk"><div class="no" style="background:' + (warna[i] || 'var(--hijau)') + '">' + (i + 1) + '</div><div class="isi"><b>' + esc(x.nama) + '</b><div class="kec">Kelas ' + esc(x.kelas) + '</div><div class="bar"><i style="width:' + w + '%;background:' + (warna[i] || 'var(--hijau)') + '"></i></div></div><div class="ket">' + esc(x.lb) + '</div></div>'; });
+  m.innerHTML = h;
+  $('kat').onchange = e => { V.kat = parseInt(e.target.value, 10); tampil(); };
+  $('per').onchange = e => { V.periode = parseInt(e.target.value, 10); tampil(); };
+}
+
+// ----- ganti password -----
+function formSandi() {
+  const lap = $('lapis');
+  lap.innerHTML = '<div class="tirai"><div class="modal"><h2 style="margin-top:0">Ganti Password</h2><label>Password lama</label><input id="p0" type="password" autocomplete="current-password"><label>Password baru (min. 6 karakter)</label><input id="p1" type="password" autocomplete="new-password"><label>Ulangi password baru</label><input id="p2" type="password" autocomplete="new-password"><div class="baris" style="margin-top:14px"><button class="muda" id="bt">Batal</button><button id="sm">Simpan</button></div></div></div>';
+  $('bt').onclick = () => lap.innerHTML = '';
+  $('sm').onclick = async () => {
+    const g = IX.guru.find(x => x.username === GURU.username), baru = $('p1').value;
+    if (!g || !(await cocok($('p0').value, g.password))) toast('Password lama salah.');
+    else if (baru.length < 6) toast('Password baru minimal 6 karakter.');
+    else if (baru !== $('p2').value) toast('Ulangan password tidak sama.');
+    else { tulis('guru', null, { nama: g.nama, username: g.username, password: await hashBaru(baru), kelas: g.kelas }); lap.innerHTML = ''; await selesaiUbah('Password berhasil diganti'); }
+  };
+}
+
+// ---------- mulai ----------
+(async function () {
+  await muatLokal(); reindex();
+  try {
+    const g = JSON.parse(sessionStorage.getItem('tpq_guru') || 'null'), k = sessionStorage.getItem('tpq_kode') || localStorage.getItem('tpq_kode');
+    if (g && IX.guru.some(x => x.username === g.username)) { GURU = g; KODE = k || ''; V.layar = 'home'; }
+  } catch (e) { }
+  tampil();
+  if (GURU) sinkron(true);
+})();
+</script>
+</body>
+</html>
